@@ -1,43 +1,18 @@
 import streamlit as st
 import pandas as pd
-from transformers import AutoTokenizer, AutoModelForCausalLM
 
-st.set_page_config(page_title="CreatorZentrale KI", page_icon="🚀", layout="wide")
+from huggingface_hub import InferenceClient
 
-with st.sidebar:
-    st.header("💎 Dein Creator-Abo")
-    abo_plan = st.radio(
-        "Aktueller Tarif:",
-        ["Basis-Paket (79 € / Monat)", "All-in-One VIP (199 € / Monat)"]
+client = InferenceClient(api_key=st.secrets["HF_TOKEN"])
+
+def frage_ki(nachrichten, max_tokens=100):
+    antwort = client.chat_completion(
+        model="Qwen/Qwen2.5-7B-Instruct",
+        messages=nachrichten,
+        max_tokens=max_tokens,
+        temperature=0.1
     )
-    ist_vip = "VIP" in abo_plan
-
-    if ist_vip:
-        st.success("✅ Alle 5 Module + Stimm-Training aktiv!")
-        stimm_beispiele = st.text_area(
-            "🎙️ Stimm-Training (Dein Schreibstil):",
-            "Beispiel 1: Kuss geht raus Broski! 🔥\nBeispiel 2: Check mal den Link ab, absoluter Gamechanger 💯"
-        )
-    else:
-        st.warning("🔒 Deal-Radar, Creator-Börse & Stimm-Training sind im Basis-Paket gesperrt.")
-        stimm_beispiele = "Freundlich und normal."
-
-@st.cache_resource
-def lade_ki():
-    modell_name = "Qwen/Qwen2.5-1.5B-Instruct"
-    tok = AutoTokenizer.from_pretrained(modell_name)
-    mod = AutoModelForCausalLM.from_pretrained(modell_name, device_map="auto")
-    return tok, mod
-
-tokenizer, model = lade_ki()
-
-def frage_ki(nachrichten, max_tokens=60):
-  text = tokenizer.apply_chat_template(nachrichten, tokenize=False, add_generation_prompt=True)
-  inputs = tokenizer([text], return_tensors="pt").to(model.device)
-  outputs = model.generate(**inputs, max_new_tokens=max_tokens, do_sample=True, temperature=0.8)
-  neue_tokens = outputs[0][len(inputs.input_ids[0]):]
-  return tokenizer.decode(neue_tokens, skip_special_tokens=True).strip()
-
+    return antwort.choices[0].message.content.strip()
 
 st.title("🚀 CreatorZentrale - Dein KI-Assistent")
 st.write("Willkommen in deinem persönlichen Creator-Dashboard!")
