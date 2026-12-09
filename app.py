@@ -215,7 +215,7 @@ with tab2:
     st.write("")
     daten = pd.DataFrame({
         "Woche": ["Woche 1", "Woche 2", "Woche 3", "Woche 4", "Woche 5", "Woche 6"],
-        "Aufrufe":,
+        "Aufrufe": [4200, 6800, 6100, 11400, 14900, 18500]
         "Neue Abonnenten": [310, 480, 420, 790, 950, 1420]
     }).set_index("Woche")
 
