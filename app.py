@@ -14,7 +14,24 @@ def frage_ki(nachrichten, max_tokens=100):
         temperature=0.1
     )
     return antwort.choices[0].message.content.strip()
+with st.sidebar:
+    st.header("💎 Dein Creator-Abo")
+    abo_plan = st.radio(
+        "Aktueller Tarif:",
+        ["Basis-Paket (79 € / Monat)", "All-in-One VIP (199 € / Monat)"]
+    )
+    ist_vip = "VIP" in abo_plan
 
+    if ist_vip:
+        st.success("✅ Alle 5 Module + Stimm-Training aktiv!")
+        stimm_beispiele = st.text_area(
+            "🎙️ Stimm-Training (Din Schreibstil):",
+            "Beispiel 1: Kuss geht raus Broski! 🔥\nBeispiel 2: Check mal den Link ab, absoluter Gamechanger 💯"
+        )
+    else:
+        st.warning("🔒 Deal-Radar, Creator-Börse & Simm-Training sind im Basis-Paket gesperrt.")
+        stimm_beispiele = "Freundlich und normal."
+        
 st.title("🚀 CreatorZentrale - Dein KI-Assistent")
 st.write("Willkommen in deinem persönlichen Creator-Dashboard!")
 
