@@ -1,9 +1,10 @@
+import os
 import streamlit as st
 import pandas as pd
 
 from huggingface_hub import InferenceClient
 
-client = InferenceClient(api_key=st.secrets["HF_TOKEN"])
+client = InferenceClient(api_key=os.environ["HF_TOKEN"])
 
 def frage_ki(nachrichten, max_tokens=100):
     antwort = client.chat_completion(
