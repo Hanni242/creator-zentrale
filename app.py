@@ -1,20 +1,12 @@
-import os
 import streamlit as st
-import pandas as pd
+from openai import OpenAI
 
-from huggingface_hub import InferenceClient
+st.set_page_config(page_title="CreatorZentrale", page_icon="🚀", layout="wide")
 
-client = InferenceClient(api_key=os.environ["HF_TOKEN"])
+# API-Key sicher aus den Render-Umgebungsvariablen laden
+client = OpenAI()
 
-def frage_ki(nachrichten, max_tokens=100):
-    antwort = client.chat_completion(
-        model="Qwen/Qwen2.5-7B-Instruct",
-        messages=nachrichten,
-        max_tokens=max_tokens,
-        temperature=0.1
-    )
-    return antwort.choices[0].message.content.strip()
-    
+# --- SEITENLEISTE (ABO & STIMM-TRAINING) ---
 with st.sidebar:
     st.header("💎 Dein Creator-Abo")
     abo_plan = st.radio(
@@ -30,104 +22,88 @@ with st.sidebar:
             "Beispiel 1: Kuss geht raus Broski! 🔥\nBeispiel 2: Check mal den Link ab, absoluter Gamechanger 💯"
         )
     else:
-        st.warning("🔒 Deal-Radar, Creator-Börse & Simm-Training sind im Basis-Paket gesperrt.")
-        stimm_beispiele = "Freundlich und normal."
-      
+        st.warning("🔒 Deal-Radar, Creator-Börse & Stimm-Training sind im Basis-Paket gesperrt.")
+        stimm_beispiele = "Freundlich, locker und authentisch."
+
+# --- HAUPTBEREICH ---
 st.title("🚀 CreatorZentrale - Dein KI-Assistent")
-st.write("Willkommen in deinem persönlichen Creator-Dashboard!")
+st.write("Verwalte deine Community, Skripte und Brand-Deals an einem Ort.")
 
-tab1, tab2, tab3, tab4 = st.tabs(["🔥 Ideen-Tinder", "💬 Kommentar-Bot", "💰 Dealer-Radar", "📈 Creator-Börse"])
+tab1, tab2, tab3, tab4 = st.tabs([
+    "💬 1. KI-Antworten",
+    "🎬 2. Skript-Schmiede",
+    "🤝 3. Brand-Deals & Media Kit",
+    "🔥 4. Deal-Radar & Börse (VIP)"
+])
 
+# --- TAB 1: KI-ANTWORTEN ---
 with tab1:
-    st.header("🔥 Ideen-Tinder (Unendliche Swipe-Ideen)")
+    st.subheader("Kommentare & DMs beantworten")
+    kommentar = st.text_area("Nachricht vom Follower einfügen:", placeholder="Hey, welche Kamera benutzt du für deine Videos?")
+    if st.button("Antwort generieren", key="btn_kommentar"):
+        if kommentar:
+            with st.spinner("Schreibe Antwort in deinem Stil..."):
+                prompt = f"Beantworte diesen Follower-Kommentar kurz und sympathisch. Orientiere dich an diesem Schreibstil:\n{stimm_beispiele}\n\nKommentar: {kommentar}"
+                res = client.chat.completions.create(
+                    model="gpt-4o-mini",
+                    messages=[{"role": "user", "content": prompt}]
+                )
+                st.success(res.choices[0].message.content)
+        else:
+            st.warning("Bitte gib zuerst eine Nachricht ein.")
 
-    if "gespeichert" not in st.session_state:
-        st.session_state.gespeichert = []
-    if "abgelehnt" not in st.session_state:
-        st.session_state.abgelehnt = []
-    if "aktuelle_idee" not in st.session_state:
-        st.session_state.aktuelle_idee = "Tag im Leben eines Creators ohne Filter (vlog)"
-
-    nische = st.text_input("Deine Nische / Dein Kanal-Thema:", "Lifestyle, Fashion & Alltag")
-
-    def neue_ki_idee():
-        vermeiden = ", ".join(st.session_state.abgelehnt) if st.session_state.abgelehnt else "nichts"
-        prompt = [
-            {"role": "system", "content": "Du bist ein kreativer Social-Media-Manager. Erfinde EINE kurze, virale Video-Idee (nur 1 Satz, maximal 15 Wörter) suf Deutsch."},
-            {"role": "use", "content": f"Nische: {nische}. Erfinde eine neue Video-Idee. Vermeide unbedingt Themen wie: {vermeiden}."}
-        ]
-        return frage_ki(prompt)
-
-    st.info(f"### 💡 {st.session_state.aktuelle_idee}")
-
-    col1, col2 = st.columns(2)
-    if col1.button("❌ Links wischen (Mag ich nicht)"):
-        st.session_state.abgelehnt.append(st.session_state.aktuelle_idee)
-        with st.spinner("KI lernt deinen Geschmack & erfindet neue Idee..."):
-            st.session_state.aktuelle_idee = neue_ki_idee()
-        st.rerun()
-
-    if col2.button("♥️ Rechts wischen (In Dreh-Ordner)"):
-        st.session_state.gespeichert.append(st.session_state.aktuelle_idee)
-        with st.spinner("Gespeichert! KI erfindet die nächste Idee..."):
-            st.session_state.aktuelle_idee = neue_ki_idee()
-        st.rerun()
-
-    st.subheader("📂 Dein Dreh-Ordner:")
-    for item in st.session_state.gespeichert:
-        st.write("✅", item)
-
-
+# --- TAB 2: SKRIPT-SCHMIEDE ---
 with tab2:
-    st.header("💬 Smart-Upload & KI-Kommentar-Bot")
-    steckbrief = st.text_area(
-        "Video-Steckbrief (Infos & Links für die KI):",
-        "OUtfit: Schwarze Oversize Jacke von Zara (Link https://mein-shop.de)\nStandort: Cafe Central Berlin\nKamera: Sony ZV-E10"
-    )
-    test_frage = st.text_input("Simuliere einen Follower-Kommentar:", "Ey bro wie heißt die cam mit der du filmst?")
-    if st.button("KI-Antwort generieren"):
-        with st.spinner("Deine KI schreibt eine Antwort..."):
-            nachrichten = [
-                {"role": "system", "content": f"Du bist ein freundlicher Social-Media-Influencer. Beantworte den Kommentar kurz, locker auf Deutsch mit Emojis. Nutze NUR diese Infos: {steckbrief}. Nutze exakt diesen Schreibstil: {stimm_beispiele}"},
-                {"role": "user", "content": test_frage}
-            ]
-            antwort = frage_ki(nachrichten, max_tokens=80)
-            st.success(antwort)
+    st.subheader("Virale Video-Skripte erstellen")
+    thema = st.text_input("Video-Thema:", placeholder="3 Fehler beim Start als Content Creator")
+    plattform = st.selectbox("Plattform:", ["TikTok / Reels / Shorts", "YouTube (Langform)"])
+    if st.button("Skript schreiben", key="btn_skript"):
+        if thema:
+            with st.spinner("Erstelle dein Skript..."):
+                prompt = f"Schreibe ein packendes {plattform}-Skript zum Thema '{thema}' inklusive starkem Hook in den ersten 3 Sekunden. Schreibstil:\n{stimm_beispiele}"
+                res = client.chat.completions.create(
+                    model="gpt-4o-mini",
+                    messages=[{"role": "user", "content": prompt}]
+                )
+                st.write(res.choices[0].message.content)
+        else:
+            st.warning("Bitte gib ein Thema ein.")
 
-
+# --- TAB 3: BRAND-DEALS & MEDIA KIT ---
 with tab3:
-    st.header("🛡️ KI Hate-Filter & Deal-Radar")
-    if not ist_vip:
-        st.error("🔒 Dieses Add-on ist nur im VIP-Paket (199 €/Monat) verfügbar. Wechsle links in der Seitenleiste auf VIP zu Testen!")
-    else:
-        neue_nachricht = st.text_input("Teste eine neue DM oder einen Kommentar:", "Hi, wir von Adidas planen eine Kooperation mit 5000 Euro Budget!")
- 
-        if st.button("Nachricht von KI prüfen lassen"):
-            with st.spinner("KI analysiert die Nachricht..."):
-                check_prompt = [
-                    {
-                        "role": "system",
-                        "content": (
-                            "Du ordnest Social-Media-Nachrichten streng in genau eine Kategorie ein:\n"
-                            "- 'Hi wir wollen eine Kooperation / Sponsoring / Budgtet' -> WERBEDEAL\n"
-                            "- 'Du bist dumm / Opfer / Krypto Geld verdienen / Klick auf mein Profil' -> HATE/SPAM\n"
-                            "- 'Mega Video / Woher ist die Jacke?' -> FAN-KOMMENTAR\n"
-                            "Antworte immer genau in diesem Format: KATEGORIE: [Wort] - [Kurze Begründung auf Deutsch]."
-                        )   
-                    },
-                    {"role": "user", "content": f"Nachricht: {neue_nachricht}"}
-                ]
-                analyse = frage_ki(check_prompt, max_tokens=60)
-                st.info(analyse)
+    st.subheader("Sponsoring-Anfragen & Preisrechner")
+    firma = st.text_input("Marke / Unternehmen:", placeholder="z.B. Holy Energy")
+    aufrufe = st.number_input("Durchschnittliche Aufrufe pro Video:", min_value=100, value=10000, step=500)
+    if st.button("Pitch & Preisvorschlag erstellen", key="btn_deal"):
+        if firma:
+            empfohlener_preis = round(aufrufe * 0.03)
+            st.info(f"💰 **Empfohlener Richtpreis:** ca. **{empfohlener_preis} €** pro Integration")
+            with st.spinner("Erstelle professionelle Antwort-Mail..."):
+                prompt = f"Schreibe eine professionelle, selbstbewusste Kooperations-Antwort an '{firma}' mit einem Preisvorschlag von {empfohlener_preis} € bei durchschnittlich {aufrufe} Aufrufen."
+                res = client.chat.completions.create(
+                    model="gpt-4o-mini",
+                    messages=[{"role": "user", "content": prompt}]
+                )
+                st.write(res.choices[0].message.content)
+        else:
+            st.warning("Bitte gib den Namen der Marke ein.")
 
-
+# --- TAB 4: DEAL-RADAR & BÖRSE (VIP) ---
 with tab4:
-    st.header("📈 Creator-Börse (Einnahmen-Chart)")
     if not ist_vip:
-        st.error("🔒 Dieses Add-on ist nur im VIP-Paket (199 €/Monat) verfügbar. Wechsle links in der Seitenleiste auf VIP zum Testen!")
+        st.error("🔒 Dieses Modul ist nur im **All-in-One VIP-Paket (199 € / Monat)** freigeschaltet.")
+        st.write("Wechsle links in der Seitenleiste auf den **All-in-One VIP-Tarif**, um das Deal-Radar sofort zu testen!")
     else:
-        daten = pd.DataFrame({
-            "Einnahmen (€)": [120, 350, 310, 890, 1450, 2100, 1980]
-        }, index=["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"])
-        st.line_chart(daten)
-
+        st.subheader("🔥 Aktuelles Deal-Radar & Sponsoren-Suche")
+        nische = st.text_input("Deine Content-Nische:", placeholder="Gaming, Fitness, Tech, Beauty...")
+        if st.button("Passende Sponsoren finden", key="btn_radar"):
+            if nische:
+                with st.spinner("Analysiere aktive Sponsoren in deiner Nische..."):
+                    prompt = f"Nenne 5 bekannte Marken, die aktuell aktiv Influencer im Bereich '{nische}' sponsern, inklusive konkreter Pitch-Idee für jede Marke."
+                    res = client.chat.completions.create(
+                        model="gpt-4o-mini",
+                        messages=[{"role": "user", "content": prompt}]
+                    )
+                    st.write(res.choices[0].message.content)
+            else:
+                st.warning("Bitte gib deine Nische ein.")
