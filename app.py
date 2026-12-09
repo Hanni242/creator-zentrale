@@ -31,7 +31,6 @@ with st.sidebar:
     else:
         st.warning("🔒 Deal-Radar, Creator-Börse & Simm-Training sind im Basis-Paket gesperrt.")
         stimm_beispiele = "Freundlich und normal."
-        
 st.title("🚀 CreatorZentrale - Dein KI-Assistent")
 st.write("Willkommen in deinem persönlichen Creator-Dashboard!")
 
