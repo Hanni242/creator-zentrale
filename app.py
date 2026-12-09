@@ -25,12 +25,13 @@ with st.sidebar:
     if ist_vip:
         st.success("✅ Alle 5 Module + Stimm-Training aktiv!")
         stimm_beispiele = st.text_area(
-            "🎙️ Stimm-Training (Din Schreibstil):",
+            "🎙️ Stimm-Training (Dein Schreibstil):",
             "Beispiel 1: Kuss geht raus Broski! 🔥\nBeispiel 2: Check mal den Link ab, absoluter Gamechanger 💯"
         )
-    else:
+  else:
         st.warning("🔒 Deal-Radar, Creator-Börse & Simm-Training sind im Basis-Paket gesperrt.")
         stimm_beispiele = "Freundlich und normal."
+      
 st.title("🚀 CreatorZentrale - Dein KI-Assistent")
 st.write("Willkommen in deinem persönlichen Creator-Dashboard!")
 
