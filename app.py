@@ -29,7 +29,7 @@ with st.sidebar:
             "🎙️ Stimm-Training (Dein Schreibstil):",
             "Beispiel 1: Kuss geht raus Broski! 🔥\nBeispiel 2: Check mal den Link ab, absoluter Gamechanger 💯"
         )
-  else:
+    else:
         st.warning("🔒 Deal-Radar, Creator-Börse & Simm-Training sind im Basis-Paket gesperrt.")
         stimm_beispiele = "Freundlich und normal."
       
