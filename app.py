@@ -14,6 +14,7 @@ def frage_ki(nachrichten, max_tokens=100):
         temperature=0.1
     )
     return antwort.choices[0].message.content.strip()
+    
 with st.sidebar:
     st.header("💎 Dein Creator-Abo")
     abo_plan = st.radio(
