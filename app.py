@@ -30,8 +30,8 @@ st.title("🚀 CreatorZentrale - Dein KI-Assistent")
 st.write("Verwalte deine Community, Skripte und Brand-Deals an einem Ort.")
 
 tab1, tab2, tab3, tab4 = st.tabs([
-    "💬 1. KI-Antworten",
-    "🎬 2. Skript-Schmiede",
+    "💬 1. Skripte",
+    "🎬 2. KI-Antworten",
     "🤝 3. Brand-Deals & Media Kit",
     "🔥 4. Deal-Radar & Börse (VIP)"
 ])
